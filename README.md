@@ -1,7 +1,6 @@
 # LLM-Powered Data Dictionary Builder
 
-A Streamlit app that uses an **open-source LLM via [OpenRouter](https://openrouter.ai/)** to automatically generate human-friendly data dictionaries for CSV files.  
-Built with **free tools** and fully containerized using **Docker**.
+A containerized prototype for automating metadata generation from CSV files. It uses Streamlit and an LLM accessed through [OpenRouter](https://openrouter.ai/) to propose column descriptions, naming improvements, and potential data quality concerns. The goal is to reduce documentation toil while keeping generated metadata subject to human review.
 
 ![App Screenshot](sample_data/Output_screenshot.png)
 
@@ -13,7 +12,7 @@ Built with **free tools** and fully containerized using **Docker**.
   - Column descriptions  
   - Suggested better names  
   - Data quality concerns  
-- Works with **free-tier LLM access** via OpenRouter  
+- Uses OpenRouter for model access  
 - Runs **completely in Docker** — no local Python setup needed  
 - Output can be copied as Markdown
 
@@ -36,7 +35,7 @@ git clone https://github.com/melissa-nicholas/llm-data-dictionary.git
 cd llm-data-dictionary
 ```
 
-### 2️. Set up your API key
+### 2. Set up your API key
 1. Create a free [OpenRouter account](https://openrouter.ai/)
 2. Get your API key from **Settings → API Keys**
 3. Create a `.env` file in the project root:
@@ -44,12 +43,12 @@ cd llm-data-dictionary
 OPENROUTER_API_KEY=sk-xxxxxx
 ```
 
-### 3️. Build the Docker image
+### 3. Build the Docker image
 ```bash
 docker build -t llm-data-dict .
 ```
 
-### 4️. Run the app
+### 4. Run the app
 ```bash
 docker run --rm -p 8501:8501 --env-file .env llm-data-dict
 ```
@@ -98,6 +97,10 @@ streamlit run app.py
 
 ---
 
+## Design considerations
+
+Generated descriptions and quality concerns are suggestions, not verified facts. Review them against source definitions and deterministic data checks before publishing. Use non-sensitive sample data unless external model processing has been explicitly approved.
+
 ## Future Ideas
 - Export generated dictionary to CSV/Excel
 - Support multiple file uploads
@@ -106,6 +109,6 @@ streamlit run app.py
 
 ---
 
-**Built with ❤️ by Melissa Nicholas**  
-Senior Data & Analytics Engineer | Data Nerd | Dashboard Whisperer  
+**Melissa Nicholas**  
+Senior Analytics Engineer | Applied Statistician | Data Nerd & Systems Thinker  
 [Connect on LinkedIn](https://www.linkedin.com/in/melissa-nicholas-7a143593/)
