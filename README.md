@@ -77,7 +77,13 @@ Then open: [http://localhost:8501](http://localhost:8501). Choose a model from t
 
 ---
 
+## Application preview
+
+![CSV preview and model settings](https://github.com/user-attachments/assets/1ef5485c-f33c-461c-bb4c-421b8a096fe2)
+
 ## Example Output
+
+![Generated dictionary and CSV export](https://github.com/user-attachments/assets/1feca15f-5c4b-460b-9725-bcb6d371af35)
 
 Example output from a live test using Gemini 2.5 Flash Lite (descriptions are hypotheses, counts are calculated locally):
 
