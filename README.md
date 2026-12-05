@@ -1,6 +1,6 @@
 # LLM-Powered Data Dictionary Builder
 
-A containerized prototype for automating metadata generation from CSV files. It uses Streamlit and an LLM accessed through [OpenRouter](https://openrouter.ai/) to propose column descriptions, naming improvements, and potential data quality concerns. The goal is to reduce documentation toil while keeping generated metadata subject to human review.
+A containerized prototype for automating metadata generation from CSV files. It uses Streamlit and an LLM accessed through [OpenRouter](https://openrouter.ai/) to propose column descriptions, naming improvements, alongside deterministic column profiles. The goal is to reduce documentation toil while keeping generated metadata subject to human review.
 
 
 
@@ -11,7 +11,8 @@ A containerized prototype for automating metadata generation from CSV files. It 
 - AI-generated:
   - Column descriptions  
   - Suggested better names  
-  - Locally calculated null and distinct counts (not AI-generated)  
+- Standalone local profiling: inferred types, row counts, null counts and distinct counts, with CSV export
+- Bundled synthetic example; no API key needed for profiling  
 - Uses OpenRouter for model access  
 - Runs **completely in Docker** — no local Python setup needed  
 - Validated JSON responses, persistent results and CSV export
@@ -36,7 +37,7 @@ git clone https://github.com/melissa-nicholas/llm-data-dictionary.git
 cd llm-data-dictionary
 ```
 
-### 2. Set up your API key
+### 2. Optional: set up your API key for AI generation
 1. Create a free [OpenRouter account](https://openrouter.ai/)
 2. Get your API key from **Settings → API Keys**
 3. Create a `.env` file in the project root:
@@ -52,9 +53,11 @@ docker build -t llm-data-dict .
 
 ### 4. Run the app
 ```bash
-docker run --rm -p 8501:8501 --env-file .env llm-data-dict
+docker run --rm -p 127.0.0.1:8501:8501 --env-file .env llm-data-dict
 ```
-Then open: [http://localhost:8501](http://localhost:8501). Choose a model from the [OpenRouter catalog](https://openrouter.ai/models) that supports JSON mode (`response_format`). Model availability, pricing and capabilities vary. Upload a non-sensitive CSV, approve metadata sharing, and generate the dictionary.
+For local profiling without credentials, run `docker run --rm -p 127.0.0.1:8501:8501 llm-data-dict` instead.
+
+Then open: [http://localhost:8501](http://localhost:8501). Choose a model from the [OpenRouter catalog](https://openrouter.ai/models) that supports JSON mode (`response_format`). Model availability, pricing and capabilities vary. Upload a non-sensitive CSV or select the bundled example. Review or export the local profiles, then approve metadata sharing, and generate the dictionary.
 
 ---
 
@@ -62,6 +65,7 @@ Then open: [http://localhost:8501](http://localhost:8501). Choose a model from t
 ```
 .
 ├── app.py                # Streamlit app
+├── example_orders.csv    # Synthetic example dataset
 ├── dictionary.py         # Response validation
 ├── test_dictionary.py    # Unit tests
 ├── requirements.txt      # Python dependencies
@@ -75,11 +79,13 @@ Then open: [http://localhost:8501](http://localhost:8501). Choose a model from t
 
 ## Example Output
 
-Illustrative output (descriptions are hypotheses, counts are calculated locally):
+Example output from a live test using Gemini 2.5 Flash Lite (descriptions are hypotheses, counts are calculated locally):
 
 | column | suggested_name | description | dtype | null_count | distinct_non_null |
 |---|---|---|---|---:|---:|
-| age | customer_age | Possible customer age | float64 | 5 | 42 |
+| cust_id | customer_id | Identifier for a customer. | int64 | 0 | 3 |
+| order_dt | order_date | Date of the order. | object | 0 | 4 |
+| status | order_status | Status of the order. | object | 0 | 3 |
 
 ## Development (optional local run)
 If you prefer not to use Docker:
@@ -98,7 +104,7 @@ streamlit run app.py
 python -m unittest -v
 ```
 
-GitHub Actions runs syntax checks and unit tests. These tests validate response parsing without API credentials; they do not establish live provider compatibility.
+GitHub Actions runs syntax checks, unit tests, a Docker build and a container health smoke test. These tests validate response parsing without API credentials; they do not establish live provider compatibility.
 
 ## License
 [MIT License](LICENSE)
@@ -110,6 +116,7 @@ GitHub Actions runs syntax checks and unit tests. These tests validate response 
 ```mermaid
 flowchart LR
     A[CSV upload] --> B[Local pandas profiling]
+    B --> P[Local profile preview and CSV export]
     B --> C[Column names and aggregate counts]
     C --> D{User approval}
     D -->|Approved| E[OpenRouter LLM]
