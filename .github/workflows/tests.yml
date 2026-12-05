@@ -1,0 +1,19 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q app.py dictionary.py
+      - run: python -m unittest -v
+      - run: docker build -t dictionary-test .
+      - name: Smoke test container
+        run: |
+          docker run -d --name dictionary-test -p 8501:8501 dictionary-test
+          trap 'docker logs dictionary-test; docker rm -f dictionary-test' EXIT
+          curl --retry 20 --retry-delay 2 --retry-all-errors --connect-timeout 2 --max-time 5 --fail http://127.0.0.1:8501/_stcore/health
