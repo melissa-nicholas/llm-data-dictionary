@@ -16,4 +16,4 @@ jobs:
         run: |
           docker run -d --name dictionary-test -p 8501:8501 dictionary-test
           trap 'docker logs dictionary-test; docker rm -f dictionary-test' EXIT
-          curl --retry 20 --retry-delay 2 --retry-connrefused --fail http://localhost:8501/_stcore/health
+          curl --retry 20 --retry-delay 2 --retry-all-errors --connect-timeout 2 --max-time 5 --fail http://127.0.0.1:8501/_stcore/health
