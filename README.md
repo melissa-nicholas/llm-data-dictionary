@@ -97,9 +97,21 @@ streamlit run app.py
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart LR
+    A[CSV upload] --> B[Local pandas profiling]
+    B --> C[Column names and aggregate counts]
+    C --> D{User approval}
+    D -->|Approved| E[OpenRouter LLM]
+    E --> F[Draft dictionary]
+    F --> G[Human review]
+```
+
 ## Design considerations
 
-Generated descriptions and quality concerns are suggestions, not verified facts. Review them against source definitions and deterministic data checks before publishing. Use non-sensitive sample data unless external model processing has been explicitly approved.
+Python computes inferred types, row counts, null counts and distinct non-null counts locally. Only these profiles and column names are sent to OpenRouter after explicit approval; raw cell values are not sent. Column names and aggregate counts can still be sensitive. Generated descriptions and quality concerns are suggestions, not verified facts. Review them against source definitions and deterministic data checks before publishing. Use non-sensitive sample data unless external model processing has been explicitly approved.
 
 ## Future Ideas
 - Export generated dictionary to CSV/Excel
