@@ -111,4 +111,4 @@ Generated descriptions and quality concerns are suggestions, not verified facts.
 
 **Melissa Nicholas**  
 Senior Analytics Engineer | Applied Statistician | Data Nerd & Systems Thinker  
-[Connect on LinkedIn](https://www.linkedin.com/in/melissa-nicholas-7a143593/)
+[Connect on LinkedIn](https://www.linkedin.com/in/melissa-c-nicholas/)
