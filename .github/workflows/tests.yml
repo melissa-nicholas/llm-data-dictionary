@@ -11,3 +11,9 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m compileall -q app.py dictionary.py
       - run: python -m unittest -v
+      - run: docker build -t dictionary-test .
+      - name: Smoke test container
+        run: |
+          docker run -d --name dictionary-test -p 8501:8501 dictionary-test
+          trap 'docker logs dictionary-test; docker rm -f dictionary-test' EXIT
+          curl --retry 20 --retry-delay 2 --retry-connrefused --fail http://localhost:8501/_stcore/health
