@@ -2,7 +2,7 @@
 
 A containerized prototype for automating metadata generation from CSV files. It uses Streamlit and an LLM accessed through [OpenRouter](https://openrouter.ai/) to propose column descriptions, naming improvements, and potential data quality concerns. The goal is to reduce documentation toil while keeping generated metadata subject to human review.
 
-![App Screenshot](sample_data/Output_screenshot.png)
+
 
 ---
 
@@ -11,10 +11,11 @@ A containerized prototype for automating metadata generation from CSV files. It 
 - AI-generated:
   - Column descriptions  
   - Suggested better names  
-  - Data quality concerns  
+  - Locally calculated null and distinct counts (not AI-generated)  
 - Uses OpenRouter for model access  
 - Runs **completely in Docker** — no local Python setup needed  
-- Output can be copied as Markdown
+- Validated JSON responses, persistent results and CSV export
+- Configurable OpenRouter model ID
 
 ---
 
@@ -40,7 +41,8 @@ cd llm-data-dictionary
 2. Get your API key from **Settings → API Keys**
 3. Create a `.env` file in the project root:
 ```env
-OPENROUTER_API_KEY=sk-xxxxxx
+OPENROUTER_API_KEY=your_key_here
+OPENROUTER_MODEL=your_model_id
 ```
 
 ### 3. Build the Docker image
@@ -52,7 +54,7 @@ docker build -t llm-data-dict .
 ```bash
 docker run --rm -p 8501:8501 --env-file .env llm-data-dict
 ```
-Then open: [http://localhost:8501](http://localhost:8501)
+Then open: [http://localhost:8501](http://localhost:8501). Choose a model from the [OpenRouter catalog](https://openrouter.ai/models) that supports JSON mode (`response_format`). Model availability, pricing and capabilities vary. Upload a non-sensitive CSV, approve metadata sharing, and generate the dictionary.
 
 ---
 
@@ -60,6 +62,8 @@ Then open: [http://localhost:8501](http://localhost:8501)
 ```
 .
 ├── app.py                # Streamlit app
+├── dictionary.py         # Response validation
+├── test_dictionary.py    # Unit tests
 ├── requirements.txt      # Python dependencies
 ├── Dockerfile            # Docker image definition
 ├── .env.example          # Example environment file
@@ -70,16 +74,12 @@ Then open: [http://localhost:8501](http://localhost:8501)
 ---
 
 ## Example Output
-*(Model: mistralai/mistral-7b-instruct via OpenRouter)*
 
-```markdown
-| Column Name | Suggested Name | Description | Data Quality Concerns |
-|-------------|----------------|-------------|------------------------|
-| age         | customer_age   | Age of the customer in years | Missing values for 5% of rows |
-| signup_dt   | signup_date    | Date when the user signed up | Some future dates detected |
-```
+Illustrative output (descriptions are hypotheses, counts are calculated locally):
 
----
+| column | suggested_name | description | dtype | null_count | distinct_non_null |
+|---|---|---|---|---:|---:|
+| age | customer_age | Possible customer age | float64 | 5 | 42 |
 
 ## Development (optional local run)
 If you prefer not to use Docker:
@@ -91,6 +91,14 @@ streamlit run app.py
 ```
 
 ---
+
+## Tests
+
+```bash
+python -m unittest -v
+```
+
+GitHub Actions runs syntax checks and unit tests. These tests validate response parsing without API credentials; they do not establish live provider compatibility.
 
 ## License
 [MIT License](LICENSE)
@@ -105,16 +113,17 @@ flowchart LR
     B --> C[Column names and aggregate counts]
     C --> D{User approval}
     D -->|Approved| E[OpenRouter LLM]
-    E --> F[Draft dictionary]
+    E --> V[Validate response against input schema]
+    V --> F[Draft dictionary]
     F --> G[Human review]
 ```
 
 ## Design considerations
 
-Python computes inferred types, row counts, null counts and distinct non-null counts locally. Only these profiles and column names are sent to OpenRouter after explicit approval; raw cell values are not sent. Column names and aggregate counts can still be sensitive. Generated descriptions and quality concerns are suggestions, not verified facts. Review them against source definitions and deterministic data checks before publishing. Use non-sensitive sample data unless external model processing has been explicitly approved.
+Python computes inferred types, row counts, null counts and distinct non-null counts locally. Only these profiles and column names are sent to OpenRouter after explicit approval; raw cell values are not sent. Column names and aggregate counts can still be sensitive. Generated descriptions are suggestions, not verified facts. Null and distinct counts are computed locally. Review them against source definitions and deterministic data checks before publishing. Use non-sensitive sample data unless external model processing has been explicitly approved.
 
 ## Future Ideas
-- Export generated dictionary to CSV/Excel
+- Add Excel and Markdown export
 - Support multiple file uploads
 - Add embeddings-based column matching
 - Deploy to Streamlit Cloud / Hugging Face Spaces
